@@ -337,6 +337,25 @@ class TestBandejaYNumero(Base):
         self.assertEqual(st.next_id(reg), 32)
 
 
+class TestCuentaCapturas(unittest.TestCase):
+    """_capture_count: el humano cuenta en dígitos o en palabras."""
+
+    def test_digitos(self):
+        self.assertEqual(st._capture_count("adjunto 3 capturas"), 3)
+        self.assertEqual(st._capture_count("1 captura"), 1)
+        self.assertEqual(st._capture_count("capturas: 2"), 2)
+
+    def test_palabras(self):
+        self.assertEqual(st._capture_count("adjunto dos capturas"), 2)
+        self.assertEqual(st._capture_count("una captura"), 1)
+        self.assertEqual(st._capture_count("Adjunto TRES capturas."), 3)
+        self.assertEqual(st._capture_count("capturas: dos"), 2)
+
+    def test_sin_declaracion_es_none(self):
+        self.assertIsNone(st._capture_count("se rompio y no se por que"))
+        self.assertIsNone(st._capture_count("unas capturas de ejemplo"))
+
+
 class TestTriage(Base):
     """--triage: empareja y renombra la bandeja sin escribir el registro."""
 
@@ -373,6 +392,29 @@ class TestTriage(Base):
         self.assertNotIn("captura_algo.png", names)
         self.assertIn("## I-01", out.getvalue())
         self.assertIn("evidencia: I-01-1.png, I-01-2.png", out.getvalue())
+
+    def test_empareja_con_la_cuenta_escrita_en_palabras(self):
+        # "dos capturas" en palabras empareja igual que "2 capturas".
+        self.raw("error_tal.md", "# X\n\nadjunto dos capturas\n", self.BASE)
+        self.raw_png("captura_algo.png", self.BASE + 5)
+        self.raw_png("captura_algo_2.png", self.BASE + 10)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = st.run(["--triage"], self.root)
+        self.assertEqual(code, 0)
+        self.assertIn("evidencia: I-01-1.png, I-01-2.png", out.getvalue())
+
+    def test_palabras_por_encima_del_tope_falla(self):
+        # "cuatro capturas" no es "no declara": es tope excedido.
+        self.raw("error_tal.md", "# X\n\nadjunto cuatro capturas\n", self.BASE)
+        for n in range(4):
+            self.raw_png(f"captura_{n}.png", self.BASE + n + 1)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = st.run(["--triage"], self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("tope", out.getvalue())
+        self.assertTrue((self.root / "docs" / "issue" / "error_tal.md").exists())
 
     def test_cuenta_que_no_coincide_no_toca_nada(self):
         self.raw("error_tal.md", "# X\n\nAdjunto 2 capturas.\n", self.BASE)
