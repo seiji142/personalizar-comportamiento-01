@@ -391,9 +391,15 @@ def _slug(text, fallback):
 
 
 def _distance(md, png):
-    """Cercanía: primero por fecha de escritura, después por creación."""
+    """Cercanía por cuándo llegó el archivo a la carpeta.
+
+    Copiar preserva `LastWriteTime` (la fecha del origen) y asigna un
+    `CreationTime` nuevo: por eso manda la creación y el `mtime` sólo desempata.
+    """
     a, b = md.stat(), png.stat()
-    return (abs(a.st_mtime - b.st_mtime), abs(a.st_ctime - b.st_ctime))
+    a_c = getattr(a, "st_birthtime", a.st_ctime)
+    b_c = getattr(b, "st_birthtime", b.st_ctime)
+    return (abs(a_c - b_c), abs(a.st_mtime - b.st_mtime))
 
 
 def _draft(iid, title, day, evid):

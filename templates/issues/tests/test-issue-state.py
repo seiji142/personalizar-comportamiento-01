@@ -9,6 +9,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -395,6 +396,24 @@ class TestTriage(Base):
         with redirect_stdout(io.StringIO()):
             code = st.run(["--triage"], self.root)
         self.assertEqual(code, 1)
+
+    def test_usa_la_creacion_y_no_la_fecha_de_modificacion(self):
+        # Copiar preserva el mtime del origen (2020, 1970, ...): el
+        # emparejamiento no puede confiar en él. Gana la captura con ctime
+        # más cercano al .md, aunque su mtime sea viejo.
+        base = self.BASE
+        self.raw("error.md", "# X\n\n1 captura.\n", base)
+        time.sleep(0.05)
+        self.raw_png("copiada.png", 0)  # mtime 1970, ctime reciente
+        time.sleep(0.05)
+        self.raw_png("foto.png", base)  # mtime pegado al .md, ctime posterior
+        with redirect_stdout(io.StringIO()):
+            code = st.run(["--triage"], self.root)
+        self.assertEqual(code, 0)
+        names = [p.name for p in (self.root / "docs" / "issue").iterdir()]
+        self.assertIn("I-01-1.png", names)
+        self.assertNotIn("copiada.png", names)  # la de ctime más cercano
+        self.assertIn("foto.png", names)  # queda sin usar
 
     def test_bandeja_sin_md_no_falla(self):
         self.raw_png("suelta.png", self.BASE)
