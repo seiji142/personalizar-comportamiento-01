@@ -4,23 +4,28 @@ Punto de entrada para instrucciones del modelo IA.
 
 ## Archivos de configuración
 
-Lee los siguientes archivos para entender el contexto del proyecto:
+Los cuatro primeros los carga `opencode.json` (`instructions`) en cada turno.
+Los de abajo se leen **sólo cuando la tarea los toca**: este archivo es el índice.
 
-| Archivo | Propósito |
-|---------|-----------|
-| `.ai/system.md` | Rol, tono y postura epistémica del agente |
-| `.ai/rules.md` | Reglas de seguridad y restricciones |
-| `.ai/context.md` | Stack tecnológico y contexto del proyecto |
-| `.ai/agents.md` | Definición de agentes especialistas |
-| `.ai/commands.md` | Comandos personalizados/admin |
-| `.ai/MEMORY.md` | Persistencia de contexto entre sesiones |
+| Archivo | Propósito | Cuándo leerlo |
+|---------|-----------|---------------|
+| `.ai/system.md` | Rol, tono y postura epistémica del agente | siempre (viene en `instructions`) |
+| `.ai/rules.md` | Reglas de seguridad y restricciones | siempre (viene en `instructions`) |
+| `.ai/context.md` | Stack tecnológico y contexto del proyecto | siempre (viene en `instructions`) |
+| `.ai/agents.md` | Definición de agentes especialistas | siempre (viene en `instructions`) |
+| `.ai/commands.md` | Flujo ODD, worktrees, validación pre-PR, publicación | antes de trabajo grande, tocar worktrees, commitear o publicar |
+| `.ai/MEMORY.md` | Reparto de memorias (Engram operativa + brain-ai de conocimiento) | antes de guardar o buscar memoria |
+| `docs/` | Detalle del proyecto (specs, changelog, metodologías) | cuando la tarea nombra ese tema |
 
 ## Uso
 
-Al iniciar una sesión, el modelo debe:
-1. Leer este archivo (AGENTS.md)
-2. Cargar los archivos `.ai/` correspondientes
-3. Seguir las reglas y instrucciones definidas
+Al iniciar una sesión el modelo ya tiene `system`, `rules`, `context` y `agents`
+por `instructions`. Este archivo es el **índice**: dice cuándo leer cada archivo
+que no viene cargado. Lo que no está en `instructions` no se lee solo.
+
+Un proyecto chico puede cargar los 6 en `instructions`; el patrón bajo demanda
+es para cuando `commands.md`, `MEMORY.md` o `docs/` pesan (ver
+`docs/REUTILIZAR.md` §Carga de contexto).
 
 ## Adoptar el framework en otro proyecto
 
