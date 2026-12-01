@@ -2,7 +2,7 @@
 
 Guía para adoptar el framework en otro proyecto.
 
-> **FRAMEWORK_VERSION: 2026.12.01.1** - el comando `/adoptar-framework`
+> **FRAMEWORK_VERSION: 2026.12.01.2** - el comando `/adoptar-framework`
 > instala esta versión y el proyecto destino la anota en su README.
 > Capas: Núcleo (siempre) ≠ dominios de ejemplo (MCP YouTube, corpus de
 > videos — solo si se piden) ≠ gitflow (solo si se pide).
